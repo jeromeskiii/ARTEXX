@@ -40,6 +40,19 @@ services:
       - keys:/app/keys
       - skills:/app/skills
 
+  artex-runner:
+    # Match the panel's /app/data layout so workspace ownership, capture CAs
+    # and audit writes reach the same directories the daemon mounts for tasks.
+    # Replace the base list: inherited child binds would mask the shared data.
+    # Mount the whole volume so a fresh install needs no pre-created subpaths.
+    volumes: !override
+      - ${ARTEX_DOCKER_SOCK:-/var/run/docker.sock}:/var/run/docker.sock
+      - data:/app/data
+    environment:
+      # The runner passes daemon-side bind sources when creating task containers.
+      ARTEX_HOST_WORKSPACE_ROOT: /var/lib/docker/volumes/${COMPOSE_PROJECT_NAME}_data/_data/tasks
+      ARTEX_HOST_AUDIT_ROOT: /var/lib/docker/volumes/${COMPOSE_PROJECT_NAME}_data/_data/egress-audit
+
 volumes:
   data:
   keys:
